@@ -17,13 +17,14 @@ export const siteSeo = {
   lang: 'es-CL',
   ogLocale: 'es_CL',
   themeColor: '#101213',
+  websiteId: 'https://tresraicesbanda.cl/#website',
   musicGroupId: 'https://tresraicesbanda.cl/#musicgroup',
   defaultImage: {
-    src: '/images/logos/logocirculartresraices.png',
-    alt: 'Logo oficial de Tres Raíces Banda',
-    width: 120,
-    height: 116,
-    type: 'image/png',
+    src: '/images/seo/tres-raices-og.webp',
+    alt: 'Tres Raíces en vivo con el logo oficial de la banda',
+    width: 1200,
+    height: 630,
+    type: 'image/webp',
   } satisfies SocialImageMetadata,
 } as const;
 
