@@ -13,8 +13,96 @@
       <nav id="tabs" aria-label="Módulos de contenido"></nav>
       <div class="editing-layout">
         <div class="editing-content">
-          <section class="workspace"><div class="editor-heading"><div><h2 id="module-title"></h2><p id="module-help"></p></div><span id="state" role="status">Cargando…</span></div><label for="content">Contenido del módulo (JSON)</label><textarea id="content" spellcheck="false"></textarea></section>
-          <aside class="guide" aria-labelledby="guide-title"><h2 id="guide-title">Guía del módulo</h2><p id="guide-rules"></p><pre id="guide-example" aria-label="Estructura de referencia"></pre></aside>
+          <section class="workspace">
+            <div class="editor-heading"><div><h2 id="module-title"></h2><p id="module-help"></p></div><span id="state" role="status">Cargando…</span></div>
+            <div id="json-editor" hidden>
+              <label for="content">Contenido del módulo (JSON)</label>
+              <textarea id="content" spellcheck="false"></textarea>
+            </div>
+            <div id="news-editor" hidden>
+              <div id="news-overview" class="record-overview">
+                <button id="news-add" class="record-primary" type="button">Agregar noticia</button>
+                <p id="news-empty" hidden>Aún no hay noticias.</p>
+                <ul id="news-list" class="record-list" aria-label="Noticias"></ul>
+              </div>
+              <form id="news-form" class="record-form" aria-labelledby="news-form-title" novalidate hidden>
+                <h3 id="news-form-title"></h3>
+                <label for="news-title">Título</label>
+                <input id="news-title" name="title" required />
+                <div class="record-fields">
+                  <div>
+                    <label for="news-slug">Slug de la noticia</label>
+                    <input id="news-slug" name="slug" required maxlength="80" pattern="[a-z0-9]+(?:\x2d[a-z0-9]+)*" aria-describedby="news-slug-help" spellcheck="false" />
+                    <p id="news-slug-help" class="record-hint"></p>
+                  </div>
+                  <div>
+                    <label for="news-date">Fecha de publicación</label>
+                    <input id="news-date" name="date" type="date" required />
+                  </div>
+                </div>
+                <label for="news-summary">Resumen</label>
+                <textarea id="news-summary" name="summary" rows="3" required></textarea>
+                <label for="news-cover">Imagen de portada</label>
+                <input id="news-cover" name="cover" required placeholder="/images/news/…" spellcheck="false" />
+                <label for="news-body">Cuerpo en Markdown</label>
+                <textarea id="news-body" name="body" rows="8" aria-describedby="news-body-help" required></textarea>
+                <p id="news-body-help" class="record-hint">Pega una URL completa o escribe <code>[texto del enlace](https://…)</code>. En la noticia, los enlaces web se abren en una pestaña nueva.</p>
+                <label for="news-images">Imágenes adicionales (opcional)</label>
+                <textarea id="news-images" name="images" rows="3" aria-describedby="news-images-help" spellcheck="false"></textarea>
+                <p id="news-images-help" class="record-hint">Una ruta por línea. Las fotos aparecen juntas al final de la noticia.</p>
+                <div class="record-actions">
+                  <button class="record-primary" type="submit">Aplicar y volver a la lista</button>
+                  <button id="news-cancel" type="button">Cancelar edición</button>
+                </div>
+              </form>
+            </div>
+            <div id="shows-editor" hidden>
+              <div id="shows-overview" class="record-overview">
+                <button id="shows-add" class="record-primary" type="button">Agregar tocata</button>
+                <p id="shows-empty" hidden>Aún no hay tocatas.</p>
+                <ul id="shows-list" class="record-list" aria-label="Tocatas"></ul>
+              </div>
+              <form id="shows-form" class="record-form" aria-labelledby="shows-form-title" novalidate hidden>
+                <h3 id="shows-form-title"></h3>
+                <label for="shows-title">Nombre de la tocata</label>
+                <input id="shows-title" name="title" required />
+                <label for="shows-id">Identificador (ID)</label>
+                <input id="shows-id" name="id" required maxlength="80" pattern="[a-z0-9]+(?:\x2d[a-z0-9]+)*" aria-describedby="shows-id-help" spellcheck="false" />
+                <p id="shows-id-help" class="record-hint"></p>
+                <div class="record-fields">
+                  <div><label for="shows-date">Fecha</label><input id="shows-date" name="date" type="date" min="0001-01-01" max="9999-12-31" required /></div>
+                  <div><label for="shows-time">Hora</label><input id="shows-time" name="time" type="time" required /></div>
+                </div>
+                <div class="record-fields">
+                  <div><label for="shows-venue">Lugar</label><input id="shows-venue" name="venue" required /></div>
+                  <div><label for="shows-city">Ciudad</label><input id="shows-city" name="city" required /></div>
+                </div>
+                <label for="shows-address">Dirección (opcional)</label>
+                <input id="shows-address" name="address" />
+                <label for="shows-poster">Afiche</label>
+                <input id="shows-poster" name="poster" required placeholder="/images/shows/…" spellcheck="false" />
+                <label for="shows-description">Descripción (opcional)</label>
+                <textarea id="shows-description" name="description" rows="4"></textarea>
+                <label for="shows-guests">Bandas invitadas (opcional)</label>
+                <textarea id="shows-guests" name="guestBands" rows="3" aria-describedby="shows-guests-help"></textarea>
+                <p id="shows-guests-help" class="record-hint">Una banda por línea.</p>
+                <label for="shows-ticket">Enlace de entradas o más información (opcional)</label>
+                <input id="shows-ticket" name="ticketUrl" type="url" spellcheck="false" />
+                <label for="shows-status">Estado</label>
+                <select id="shows-status" name="status">
+                  <option value="scheduled">Programada</option>
+                  <option value="cancelled">Cancelada</option>
+                  <option value="rescheduled">Reprogramada</option>
+                </select>
+                <label class="record-check"><input name="visible" type="checkbox" /> Visible en la web</label>
+                <div class="record-actions">
+                  <button class="record-primary" type="submit">Aplicar y volver a la lista</button>
+                  <button id="shows-cancel" type="button">Cancelar edición</button>
+                </div>
+              </form>
+            </div>
+          </section>
+          <aside id="json-guide" class="guide" aria-labelledby="guide-title" hidden><h2 id="guide-title">Guía del módulo</h2><p id="guide-rules"></p><pre id="guide-example" aria-label="Estructura de referencia"></pre></aside>
         </div>
         <section id="images-panel" class="images"><div><h2 id="images-title">Imágenes disponibles</h2><p id="images-help">Selecciona una ruta para insertarla en la posición actual del editor.</p></div><div id="image-list" class="image-list"></div></section>
       </div>

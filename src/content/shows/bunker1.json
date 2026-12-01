@@ -7,10 +7,10 @@
   "city": "Concepción",
   "address": "Plaza España Concepción, Bío Bío",
   "description": "Acompañando a los hermanos de SCARS OF DARON.",
-  "poster": "/images/shows/kutralKo1.webp",
+  "poster": "/images/shows/Bunker1.avif",
   "guestBands": [
     "SCARS OF DARON"
   ],
   "status": "scheduled",
-  "visible": false
+  "visible": true
 }

@@ -74,9 +74,11 @@ const articleStructuredData = {
   structuredData={articleStructuredData}
 >
   <article class="tr-container-reading tr-section-standard">
-    <p class="tr-eyebrow mb-2 text-text-secondary">News</p>
-    <h1 class="mb-4 text-[clamp(2.25rem,9vw,3rem)] leading-[1.05] font-bold md:text-[clamp(3rem,5vw,4rem)]">{article.data.title}</h1>
-    <time class="text-sm text-accent-interactive sm:text-[0.9375rem]" datetime={article.data.date}>{formatCivilDate(article.data.date)}</time>
+    <header class="text-center">
+      <p class="tr-eyebrow mb-2 text-text-secondary">News</p>
+      <h1 class="mb-4 text-[clamp(2.25rem,9vw,3rem)] leading-[1.05] font-bold md:text-[clamp(3rem,5vw,4rem)]">{article.data.title}</h1>
+      <time class="text-sm text-accent-interactive sm:text-[0.9375rem]" datetime={article.data.date}>{formatCivilDate(article.data.date)}</time>
+    </header>
     <ResponsiveImage
       class="mx-auto my-7 max-h-[38rem] w-auto max-w-full bg-surface-canvas object-contain sm:my-9"
       src={article.data.cover}
@@ -84,12 +86,16 @@ const articleStructuredData = {
       alt={`Portada: ${article.data.title}`}
       priority
     />
-    <div class="mb-10 space-y-5 text-base leading-[1.7] text-text-primary sm:mb-12 sm:text-justify sm:[hyphens:auto] md:text-[1.0625rem] [&_a]:text-accent-interactive [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-9 [&_h2]:text-2xl [&_h2]:leading-tight [&_h2]:font-bold [&_h3]:mt-7 [&_h3]:text-xl [&_h3]:font-bold [&_ol]:ml-5 [&_ol]:list-decimal [&_ul]:ml-5 [&_ul]:list-disc"><Content /></div>
+    <div class="mb-10 space-y-5 text-base leading-[1.7] text-text-primary sm:mb-12 sm:text-justify sm:[hyphens:auto] md:text-[1.0625rem] [&_a]:text-accent-interactive [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-9 [&_h2]:text-2xl [&_h2]:leading-tight [&_h2]:font-bold [&_h3]:mt-7 [&_h3]:text-xl [&_h3]:font-bold [&_img]:mx-auto [&_ol]:ml-5 [&_ol]:list-decimal [&_ul]:ml-5 [&_ul]:list-disc"><Content /></div>
     {article.data.images && article.data.images.length > 0 && (
       <section aria-labelledby="additional-images">
-        <h2 class="mb-4 text-2xl font-bold" id="additional-images">Imágenes</h2>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {article.data.images.map((image) => <ResponsiveImage src={image} sizes="(min-width: 640px) 368px, calc(100vw - 2rem)" alt="" loading="lazy" />)}
+        <h2 class="mb-4 text-center text-2xl font-bold" id="additional-images">Imágenes</h2>
+        <div class="flex flex-wrap justify-center gap-4">
+          {article.data.images.map((image) => (
+            <div class="min-w-0 basis-full sm:basis-[calc((100%_-_1rem)/2)]">
+              <ResponsiveImage class="mx-auto" src={image} sizes="(min-width: 640px) 368px, calc(100vw - 2rem)" alt="" loading="lazy" />
+            </div>
+          ))}
         </div>
       </section>
     )}

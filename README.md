@@ -72,11 +72,19 @@ pnpm editor
 
 Abrir `http://127.0.0.1:4388`. El panel carga una copia de trabajo de todos los módulos, lista las imágenes existentes de `public/images/` y conserva los cambios en el navegador hasta pulsar **Guardar todos los cambios**. El guardado valida los contratos, evita sobrescribir modificaciones externas y escribe los archivos afectados como una operación coordinada con restauración ante fallos. Después corresponde revisar `git diff`, probar `pnpm dev` y publicar manualmente con Git cuando proceda.
 
+### Añadir noticias
+
+En **News**, pulsa **Agregar noticia** y completa el formulario. El título sugiere un slug que puedes ajustar al crear la noticia. En las noticias existentes, el slug es de solo lectura para conservar su URL. Selecciona una imagen de portada en el panel de miniaturas o escribe la ruta de una imagen que ya exista.
+
+En **Cuerpo en Markdown**, puedes pegar una URL completa o escribir `[texto del enlace](https://…)`. Los enlaces web del artículo se abren en una pestaña nueva. Los enlaces a secciones del mismo artículo, al correo y al teléfono conservan su comportamiento habitual.
+
+**Aplicar y volver a la lista** deja los cambios pendientes. **Guardar todos los cambios** escribe las noticias en sus archivos `src/content/news/<slug>.md` y aplica las eliminaciones confirmadas en la lista. También puedes guardar desde el formulario abierto.
+
 ### Añadir presentaciones
 
-En Vivo no se almacena como un único arreglo. Cada presentación ocupa su propio archivo `src/content/shows/<id>.json` y el contenido de ese archivo es un objeto. Para agregarla manualmente, crea un archivo nuevo con un ID único y utiliza exactamente el mismo valor en su campo `id`; no añadas otro evento dentro de un archivo existente.
+En **En Vivo**, pulsa **Agregar tocata** y completa un campo a la vez. El formulario permite elegir el afiche desde las miniaturas, ingresar bandas invitadas una por línea y configurar el estado y la visibilidad. Cada tocata usa un ID único que se puede ajustar al crearla.
 
-El editor local presenta esos archivos como un arreglo para que cada show sea un elemento independiente y resulte sencillo agregar, editar o eliminar presentaciones. Al usar **Guardar todos los cambios**, el campo `id` de cada elemento determina su archivo `src/content/shows/<id>.json`. Astro carga después todos esos archivos como una colección y los clasifica por fecha para próximas presentaciones e historial.
+**Aplicar y volver a la lista** deja la edición pendiente. **Guardar todos los cambios** guarda cada tocata en su archivo `src/content/shows/<id>.json` y aplica las eliminaciones confirmadas. Para crear un archivo manualmente, usa un ID único que coincida con el nombre del archivo.
 
 Si `4388` está ocupado por otro proceso local, se puede usar un puerto alternativo, por ejemplo `EDITOR_PORT=4390 pnpm editor`, y abrir la misma dirección con ese puerto.
 

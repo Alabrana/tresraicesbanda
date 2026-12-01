@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { parseNews, serializeNews } from '../editor/server.mjs';
-import { showsArrayToMap, showsMapToArray } from '../editor/public/show-collection.js';
+import { readShowRecord } from '../editor/public/shows-editor.js';
+import { showSchema } from '../src/lib/contracts.ts';
 
 test('el editor conserva el frontmatter y cuerpo de una noticia al serializar', () => {
   const article = {
@@ -22,23 +23,28 @@ test('el editor rechaza una noticia sin frontmatter delimitado', () => {
   assert.throws(() => parseNews('Sin frontmatter'));
 });
 
-test('el editor presenta las tocatas como arreglo y recupera el mapa por ID al guardar', () => {
-  const showsById = {
-    'primera-fecha': { id: 'primera-fecha', title: 'Primera fecha' },
-    'segunda-fecha': { id: 'segunda-fecha', title: 'Segunda fecha' },
-  };
+const showForm = {
+  id: 'tocata-tecnica', title: ' Tocata técnica ', date: '2026-12-01', time: '21:30',
+  venue: ' Sala de prueba ', city: 'Talcahuano', poster: '/images/shows/tresRaicesZalsipuedes.webp',
+  status: 'scheduled', address: '', description: ' ', ticketUrl: '', guestBands: '',
+};
 
-  const editableShows = showsMapToArray(showsById);
-
-  assert.equal(Array.isArray(editableShows), true);
-  assert.deepEqual(editableShows.map(({ id }) => id), ['primera-fecha', 'segunda-fecha']);
-  assert.deepEqual(showsArrayToMap(editableShows), showsById);
+test('el formulario de tocata conserva el ID, omite campos opcionales vacíos y guarda la visibilidad desactivada', () => {
+  const show = readShowRecord(showForm, { availableImages: new Set([showForm.poster]), invalid() {} });
+  assert.deepEqual(show, {
+    id: 'tocata-tecnica', title: 'Tocata técnica', date: '2026-12-01', time: '21:30',
+    venue: 'Sala de prueba', city: 'Talcahuano', poster: showForm.poster, status: 'scheduled', visible: false,
+  });
+  assert.equal(showSchema.safeParse(show).success, true);
 });
 
-test('el editor rechaza IDs de tocata ausentes o duplicados al convertir el arreglo', () => {
-  assert.throws(
-    () => showsArrayToMap([{ id: 'fecha-repetida' }, { id: 'fecha-repetida' }]),
-    /id único/,
-  );
-  assert.throws(() => showsArrayToMap([{ title: 'Sin ID' }]), /necesita un id/);
+test('el formulario recoge bandas por línea y marca un afiche inexistente o un enlace que no sea HTTP/HTTPS', () => {
+  const errors = new Map<string, string>();
+  const show = readShowRecord({
+    ...showForm, visible: 'on', ticketUrl: 'ftp://ejemplo.test', guestBands: ' Banda A\n\nBanda B ',
+  }, { availableImages: new Set(), invalid: (name, message) => errors.set(name, message) });
+  assert.deepEqual(show.guestBands, ['Banda A', 'Banda B']);
+  assert.equal(show.visible, true);
+  assert.match(errors.get('poster') ?? '', /imagen existente/);
+  assert.match(errors.get('ticketUrl') ?? '', /https/);
 });

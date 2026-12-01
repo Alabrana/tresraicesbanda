@@ -34,6 +34,8 @@
 | D-028 | `site.json` incorpora el teléfono oficial `contactPhone`, validado en formato chileno y mostrado como enlace `tel:` debajo del correo en el footer. | Aprobada |
 | D-029 | Google Tag Manager usa el contenedor oficial `GTM-TM4VWKFF`, fijado en código para este único sitio. Solo se carga en el dominio oficial y después de consentimiento explícito; rechazo y retirada impiden nuevas cargas, eliminan cookies analíticas accesibles y no habilitan publicidad. | Aprobada |
 | D-030 | Como V1 no tiene `endTime`, una presentación programada permanece vigente durante todo su día civil en `America/Santiago` y pasa al historial en la medianoche siguiente. El navegador programa esa transición y reevalúa al recuperar visibilidad/foco; sin JavaScript se usa la clasificación estática del último build. | Aprobada |
+| D-031 | Desde el 1 de diciembre de 2026, News usa una lista y un formulario por noticia en el editor local para agregar, editar y eliminar entradas. Cada noticia conserva su archivo Markdown y participa del guardado general. | Aprobada |
+| D-032 | El 1 de diciembre de 2026 se aprobó abrir los enlaces web del cuerpo Markdown de News en otra pestaña y editar En Vivo mediante una lista y un formulario por tocata. En Vivo conserva un JSON por tocata y el guardado general. | Aprobada |
 
 ## Por definir antes o durante implementación
 

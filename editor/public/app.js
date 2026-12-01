@@ -1,4 +1,5 @@
-import { showsArrayToMap, showsMapToArray } from './show-collection.js';
+import { createNewsEditor } from './news-editor.js';
+import { createShowsEditor } from './shows-editor.js';
 
 const MODULES=[
   ['band','La Banda','Presentación, historia e integrantes fijos.','Conserva exactamente los IDs victor, alex y pato. Las fotos pueden quedar vacías o apuntar a una imagen existente.',{intro:'Texto breve.',history:'Historia de la banda.',groupPhoto:'/images/band/Grupal.webp',members:[{id:'victor',name:'Víctor',instrument:'Bajo y voz',photo:'/images/band/Victor.webp',bio:''},{id:'alex',name:'Alex',instrument:'Guitarra',photo:'/images/band/Alex.webp',bio:''},{id:'pato',name:'Patricio (Pato)',instrument:'Batería',photo:'/images/band/Pato.webp',bio:''}]}],
@@ -7,22 +8,213 @@ const MODULES=[
   ['network','Network','Bandas amigas y sus logos.','Para agregar una banda, inserta un objeto dentro de bands. url es opcional; logo debe ser una imagen existente.',{bands:[{id:'banda-amiga',name:'Nombre de la banda',logo:'/images/logos/logoredondo.webp',url:'https://ejemplo.cl',visible:true}]}],
   ['collaborators','Colaboradores','Franja de colaboradores del inicio.','Para agregar un colaborador, inserta un objeto dentro de collaborators. url es opcional; logo debe ser una imagen existente.',{collaborators:[{id:'colaborador',name:'Nombre del colaborador',logo:'/images/logos/logoredondo.webp',url:'https://ejemplo.cl',visible:true}]}],
   ['site','Datos globales','Contacto y redes oficiales.','contactEmail debe ser un correo válido y contactPhone usar el formato +56 9XXXXXXXX. Los IDs de redes permitidos son instagram, facebook, youtube y tiktok; no dupliques IDs.',{contactEmail:'tresraicesbanda@gmail.com',contactPhone:'+56 983003009',socialLinks:[{id:'instagram',name:'Instagram',url:'https://www.instagram.com/tresraicesbanda'}]}],
-  ['news','News','Cada clave es el slug estable. frontmatter sigue el contrato y body es el Markdown.','La clave exterior es el slug URL y usa minúsculas, números y guiones. cover e images deben existir dentro de /images/. body acepta Markdown.',{'nueva-noticia':{frontmatter:{title:'Título de la noticia',date:'2026-11-16',summary:'Resumen breve.',cover:'/images/shows/tresRaicesZalsipuedes.webp',images:['/images/gallery/ensayando-victor.jpeg']},body:'Primer párrafo de la noticia.\n\nSegundo párrafo.'}}],
-  ['shows','En Vivo','Cada elemento del arreglo es una presentación y se guarda como un archivo JSON independiente.','Agrega, edita o elimina objetos dentro del arreglo. Cada presentación necesita un id único; al guardar se crea src/content/shows/<id>.json. date usa YYYY-MM-DD, time usa HH:mm; ticketUrl, address, description y guestBands son opcionales.',[{id:'nueva-tocata',title:'Nombre de la tocata',date:'2026-12-01',time:'21:30',venue:'Lugar',city:'Talcahuano',address:'Dirección opcional',description:'Información adicional.',poster:'/images/shows/tresRaicesZalsipuedes.webp',guestBands:['Banda invitada'],ticketUrl:'https://ejemplo.cl/entradas',status:'scheduled',visible:true}]]
+  ['news','News','Noticias ordenadas por fecha de publicación.'],
+  ['shows','En Vivo','Tocatas ordenadas por fecha, de la más reciente a la más antigua.'],
 ];
-let initial,working,current='band';const $=(s)=>document.querySelector(s);const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);const moduleValue=(name,source=working)=>name==='news'||name==='shows'?source[name]:source.data[name];
-const editorValue=(name)=>name==='shows'?showsMapToArray(working.shows):moduleValue(name);
-const IMAGE_FOLDERS={band:'band',gallery:'gallery',network:'network',collaborators:'collaborators',news:'news',shows:'shows'};
-function changedModules(){return MODULES.filter(([name])=>!equal(moduleValue(name),moduleValue(name,initial))).map(([name])=>name)}
-function renderTabs(){$('#tabs').innerHTML=MODULES.map(([id,name])=>`<button type="button" class="${id===current?'active':''}" data-module="${id}">${name}</button>`).join('')}
-function renderEditor(){const[,title,help,rules,example]=MODULES.find(([id])=>id===current);$('#module-title').textContent=title;$('#module-help').textContent=help;$('#guide-rules').textContent=rules;$('#guide-example').textContent=JSON.stringify(example,null,2);$('#content').value=JSON.stringify(editorValue(current),null,2);renderImages(initial.images);renderTabs();renderState()}
-function renderState(message){const changes=changedModules();$('#summary').textContent=changes.length?`${changes.length} módulo(s) con cambios pendientes: ${changes.join(', ')}.`:'Sin cambios pendientes.';$('#save').disabled=!changes.length;$('#state').textContent=message||(changes.includes(current)?'Modificado':'Sin cambios')}
-function renderImages(images){const folder=IMAGE_FOLDERS[current],panel=$('#images-panel');if(!folder){panel.hidden=true;return}const filtered=images.filter((path)=>path.startsWith(`/images/${folder}/`));panel.hidden=false;$('#images-title').textContent=`Imágenes de ${folder}`;$('#images-help').textContent=filtered.length?'Solo se muestran imágenes de la carpeta correspondiente a este módulo. Selecciona una ruta para insertarla.':`No hay imágenes en public/images/${folder}/. Copia allí el archivo antes de usarlo en este módulo.`;$('#image-list').innerHTML=filtered.map((path)=>`<button type="button" data-image="${path}" title="Insertar ${path}"><img src="${path}" alt="" loading="lazy" /><span>${path}</span></button>`).join('')}
-async function load(){const response=await fetch('/api/snapshot');if(!response.ok)throw new Error('No fue posible cargar el contenido local.');initial=await response.json();working=structuredClone(initial);renderEditor()}
-function commitText(){const value=JSON.parse($('#content').value);if(current==='shows')working.shows=showsArrayToMap(value);else if(current==='news')working.news=value;else working.data[current]=value}
-$('#tabs').addEventListener('click',(event)=>{const button=event.target.closest('[data-module]');if(!button)return;try{commitText();current=button.dataset.module;renderEditor()}catch(error){renderState(error.message)}});
-$('#content').addEventListener('input',()=>{try{commitText();renderState()}catch{$('#state').textContent='JSON incompleto o inválido'}});
-$('#image-list').addEventListener('click',async(event)=>{const button=event.target.closest('[data-image]');if(!button)return;const text=button.dataset.image,input=$('#content');input.focus();input.setRangeText(JSON.stringify(text),input.selectionStart,input.selectionEnd,'end');input.dispatchEvent(new Event('input'));try{await navigator.clipboard.writeText(text)}catch{}$('#state').textContent='Ruta insertada en el editor.'});
-$('#reload').addEventListener('click',()=>{if(!confirm('Se descartarán todos los cambios aún no guardados.'))return;load().catch((error)=>renderState(error.message))});
-$('#save').addEventListener('click',async()=>{try{commitText();$('#save').disabled=true;renderState('Validando y guardando…');const response=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(working)});const result=await response.json();if(!response.ok)throw new Error(result.error||'No fue posible guardar.');initial=result;working=structuredClone(result);renderEditor();renderState('Guardado local completado. Revisa Git y Astro antes de publicar.')}catch(error){renderState(error.message)}});
-load().catch((error)=>renderState(error.message));
+const $ = (selector) => document.querySelector(selector);
+const IMAGE_FOLDERS = { band: 'band', gallery: 'gallery', network: 'network', collaborators: 'collaborators', news: 'news', shows: 'shows' };
+let initial;
+let working;
+let current = 'band';
+let busy = false;
+
+const recordOptions = (name) => ({
+  getRecords: () => working[name],
+  getImages: () => initial.images,
+  onUpdate: (records) => {
+    working[name] = records;
+    renderState();
+  },
+  onChange: renderState,
+});
+const recordEditors = {
+  news: createNewsEditor(recordOptions('news')),
+  shows: createShowsEditor(recordOptions('shows')),
+};
+
+const moduleValue = (name, source) => recordEditors[name] ? source[name] : source.data[name];
+const comparable = (value) => JSON.stringify(value, (_key, entry) => (
+  entry && typeof entry === 'object' && !Array.isArray(entry)
+    ? Object.fromEntries(Object.keys(entry).sort().map((key) => [key, entry[key]]))
+    : entry
+));
+
+function changedModules() {
+  if (!working) return [];
+  return MODULES.map(([name]) => name).filter((name) =>
+    recordEditors[name]?.hasChanges() ||
+    comparable(moduleValue(name, working)) !== comparable(moduleValue(name, initial)),
+  );
+}
+
+function renderEditor() {
+  const [, title, help, rules, example] = MODULES.find(([id]) => id === current);
+  const recordEditor = recordEditors[current];
+  $('#module-title').textContent = title;
+  $('#module-help').textContent = help;
+  for (const name of Object.keys(recordEditors)) $(`#${name}-editor`).hidden = name !== current;
+  $('#json-editor').hidden = Boolean(recordEditor);
+  $('#json-guide').hidden = Boolean(recordEditor);
+  if (recordEditor) {
+    recordEditor.renderList();
+  } else {
+    $('#guide-rules').textContent = rules;
+    $('#guide-example').textContent = JSON.stringify(example, null, 2);
+    $('#content').value = JSON.stringify(working.data[current], null, 2);
+  }
+  renderImages();
+  $('#tabs').innerHTML = MODULES.map(([id, name]) =>
+    `<button type="button" class="${id === current ? 'active' : ''}" data-module="${id}">${name}</button>`,
+  ).join('');
+  renderState();
+}
+
+function renderState(message) {
+  const changes = changedModules();
+  $('#summary').textContent = changes.length ? `${changes.length} módulo(s) con cambios pendientes: ${changes.join(', ')}.` : 'Sin cambios pendientes.';
+  $('#save').disabled = busy || !changes.length;
+  $('#state').textContent = message || (changes.includes(current) ? 'Modificado' : 'Sin cambios');
+}
+
+function renderImages() {
+  const folder = IMAGE_FOLDERS[current];
+  $('#images-panel').hidden = !folder;
+  if (!folder) return;
+
+  const images = initial.images.filter((path) => path.startsWith(`/images/${folder}/`));
+  $('#images-title').textContent = `Imágenes de ${folder}`;
+  let help = `No hay imágenes en public/images/${folder}/. Copia allí el archivo antes de usarlo en este módulo.`;
+  if (images.length) {
+    const helpByModule = {
+      news: 'Con una noticia abierta, selecciona una miniatura para elegir su portada. Para sumar fotos al final, activa primero el campo Imágenes adicionales.',
+      shows: 'Con una tocata abierta, selecciona una miniatura para elegir su afiche.',
+    };
+    help = helpByModule[current] ?? 'Selecciona una ruta para insertarla en la posición actual del editor.';
+  }
+  $('#images-help').textContent = help;
+  $('#image-list').replaceChildren(...images.map((path) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.image = path;
+    button.title = `Insertar ${path}`;
+    const image = document.createElement('img');
+    image.src = path;
+    image.alt = '';
+    image.loading = 'lazy';
+    const label = document.createElement('span');
+    label.textContent = path;
+    button.append(image, label);
+    return button;
+  }));
+}
+
+function setBusy(value) {
+  busy = value;
+  $('#tabs').inert = value;
+  $('.editing-layout').inert = value;
+  $('#reload').disabled = value;
+}
+
+function useSnapshot(snapshot) {
+  initial = snapshot;
+  working = structuredClone(snapshot);
+  for (const editor of Object.values(recordEditors)) editor.closeForm();
+  renderEditor();
+}
+
+async function load() {
+  setBusy(true);
+  try {
+    const response = await fetch('/api/snapshot');
+    if (!response.ok) throw new Error('No fue posible cargar el contenido local.');
+    const snapshot = await response.json();
+    setBusy(false);
+    useSnapshot(snapshot);
+  } catch (error) {
+    setBusy(false);
+    renderState(error.message);
+  }
+}
+
+function commitText() {
+  if (!recordEditors[current]) working.data[current] = JSON.parse($('#content').value);
+}
+
+$('#tabs').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-module]');
+  if (!button || busy || current === button.dataset.module) return;
+  try {
+    commitText();
+    current = button.dataset.module;
+    renderEditor();
+    $(`[data-module="${current}"]`).focus();
+  } catch (error) {
+    renderState(error.message);
+  }
+});
+
+$('#content').addEventListener('input', () => {
+  try {
+    commitText();
+    renderState();
+  } catch {
+    $('#state').textContent = 'JSON incompleto o inválido';
+  }
+});
+
+$('#image-list').addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-image]');
+  if (!button) return;
+  const path = button.dataset.image;
+  const recordEditor = recordEditors[current];
+  if (recordEditor) {
+    const instruction = current === 'news' ? 'Abre una noticia para seleccionar su imagen.' : 'Abre una tocata para seleccionar su afiche.';
+    renderState(recordEditor.insertImage(path) ? 'Imagen seleccionada.' : instruction);
+    return;
+  }
+  const input = $('#content');
+  input.focus();
+  input.setRangeText(JSON.stringify(path), input.selectionStart, input.selectionEnd, 'end');
+  input.dispatchEvent(new Event('input'));
+  try { await navigator.clipboard.writeText(path); } catch {}
+  $('#state').textContent = 'Ruta insertada en el editor.';
+});
+
+$('#reload').addEventListener('click', () => {
+  if (!busy && confirm('Se descartarán todos los cambios aún no guardados.')) load();
+});
+
+$('#save').addEventListener('click', async () => {
+  if (busy) return;
+  try {
+    commitText();
+    const recordValues = {};
+    for (const [name, editor] of Object.entries(recordEditors)) {
+      const records = editor.collect({ reveal() {
+        if (current === name) return;
+        current = name;
+        renderEditor();
+      } });
+      if (!records) return;
+      recordValues[name] = records;
+    }
+
+    setBusy(true);
+    renderState('Validando y guardando…');
+    const response = await fetch('/api/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...working, ...recordValues }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'No fue posible guardar.');
+    setBusy(false);
+    useSnapshot(result);
+    renderState('Guardado local completado. Revisa Git y Astro antes de publicar.');
+  } catch (error) {
+    setBusy(false);
+    renderState(error.message);
+  }
+});
+
+load();
