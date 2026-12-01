@@ -17,25 +17,24 @@ export const siteSeo = {
   lang: 'es-CL',
   ogLocale: 'es_CL',
   themeColor: '#101213',
-  websiteId: 'https://tresraicesbanda.cl/#website',
   musicGroupId: 'https://tresraicesbanda.cl/#musicgroup',
   defaultImage: {
-    src: '/images/seo/tres-raices-og.webp',
-    alt: 'Tres Raíces en vivo con el logo oficial de la banda',
-    width: 1200,
-    height: 630,
-    type: 'image/webp',
+    src: '/images/logos/logocirculartresraices.png',
+    alt: 'Logo oficial de Tres Raíces Banda',
+    width: 120,
+    height: 116,
+    type: 'image/png',
   } satisfies SocialImageMetadata,
 } as const;
 
 export const pageSeo = {
   home: {
-    title: 'Tres Raíces | Rock desde Talcahuano',
-    description: 'Sitio oficial de Tres Raíces, banda de rock chileno oriunda de Talcahuano. Conoce nuestra música, historia, videos y próximas presentaciones en vivo.',
+    title: 'Tres Raíces | Banda de rock de Talcahuano',
+    description: 'Sitio oficial de Tres Raíces, banda de rock chileno oriunda de Talcahuano. Conoce nuestra música, historia, videos, noticias y próximas presentaciones en vivo.',
   },
   band: {
-    title: 'La Banda | Tres Raíces, rock desde Talcahuano',
-    description: 'Conoce la historia de Tres Raíces, banda de rock de Talcahuano, y a sus integrantes: Víctor en bajo y voz, Alexis en guitarra y Patricio en batería.',
+    title: 'La Banda | Tres Raíces, rock&roll desde el puerto de Talcahuano',
+    description: 'Conoce la historia de Tres Raíces, banda de rock de Talcahuano, y a sus integrantes: Víctor en bajo y voz, Alex en guitarra y Patricio en batería.',
   },
   live: {
     title: 'En Vivo | Presentaciones de Tres Raíces',
@@ -55,7 +54,7 @@ export const pageSeo = {
   },
   network: {
     title: 'Network | Bandas Amigas de Tres Raíces',
-    description: 'Conoce las bandas amigas y los vínculos musicales de Tres Raíces, compartiendo escenarios y rock desde Talcahuano y la escena chilena.',
+    description: 'Conoce las bandas amigas y los vínculos musicales de Tres Raíces, compartiendo escenarios y rock desde Talcahuano y la escena chilena. La escena la hacemos juntos.',
   },
 } satisfies Record<string, PageSeoMetadata>;
 
