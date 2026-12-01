@@ -1,0 +1,16 @@
+{
+  "id": "bunker1",
+  "title": "SCARS OF DARON",
+  "date": "2026-12-03",
+  "time": "20:00",
+  "venue": "Bunker Bar",
+  "city": "Concepción",
+  "address": "Plaza España Concepción, Bío Bío",
+  "description": "Acompañando a los hermanos de SCARS OF DARON.",
+  "poster": "/images/shows/kutralKo1.webp",
+  "guestBands": [
+    "SCARS OF DARON"
+  ],
+  "status": "scheduled",
+  "visible": false
+}

@@ -1,0 +1,15 @@
+{
+  "id": "festivasemergentes",
+  "title": "Festival bandas emergentes",
+  "date": "2026-12-06",
+  "time": "19:00",
+  "venue": "Playa Estación - Concepción",
+  "city": "Tomé",
+  "address": "Espacio El Vagón – Playa Estación, Tomé.",
+  "description": "Evento gratuito, familiar en la playa de Tomé",
+  "poster": "/images/shows/bandasEme.avif",
+  "guestBands": [],
+  "status": "scheduled",
+  "visible": true,
+  "ticketUrl": "https://www.instagram.com/p/DgYpKoepxoz/"
+}
