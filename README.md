@@ -86,6 +86,12 @@ En **En Vivo**, pulsa **Agregar tocata** y completa un campo a la vez. El formul
 
 **Aplicar y volver a la lista** deja la edición pendiente. **Guardar todos los cambios** guarda cada tocata en su archivo `src/content/shows/<id>.json` y aplica las eliminaciones confirmadas. Para crear un archivo manualmente, usa un ID único que coincida con el nombre del archivo.
 
+### Añadir y ordenar fotos
+
+En **Galería**, pulsa **Agregar foto**, selecciona una imagen de `public/images/gallery/` desde el panel de miniaturas y completa la descripción si corresponde. Puedes cambiar la visibilidad desde el formulario.
+
+Para cambiar el orden, arrastra desde el asa de la foto o usa **Subir** y **Bajar**. **Guardar todos los cambios** escribe el contenido y el orden en `src/data/gallery.json`. Inicio toma las primeras tres fotos visibles de esa lista.
+
 Si `4388` está ocupado por otro proceso local, se puede usar un puerto alternativo, por ejemplo `EDITOR_PORT=4390 pnpm editor`, y abrir la misma dirección con ese puerto.
 
 El dominio configurado en Astro se usa solamente para URLs canónicas, sitemap y metadatos sociales del build. `pnpm dev` continúa sirviendo la web en `http://localhost:4321` y no redirige navegación, recursos ni llamadas locales al dominio público.

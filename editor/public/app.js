@@ -1,10 +1,11 @@
+import { createGalleryEditor } from './gallery-editor.js';
 import { createNewsEditor } from './news-editor.js';
 import { createShowsEditor } from './shows-editor.js';
 
 const MODULES=[
   ['band','La Banda','Presentación, historia e integrantes fijos.','Conserva exactamente los IDs victor, alex y pato. Las fotos pueden quedar vacías o apuntar a una imagen existente.',{intro:'Texto breve.',history:'Historia de la banda.',groupPhoto:'/images/band/Grupal.webp',members:[{id:'victor',name:'Víctor',instrument:'Bajo y voz',photo:'/images/band/Victor.webp',bio:''},{id:'alex',name:'Alex',instrument:'Guitarra',photo:'/images/band/Alex.webp',bio:''},{id:'pato',name:'Patricio (Pato)',instrument:'Batería',photo:'/images/band/Pato.webp',bio:''}]}],
   ['media','Media','Plataformas y videos oficiales.','Cada id usa minúsculas, números y guiones. youtubeUrl debe ser una URL de un video YouTube válido. date y description son opcionales.',{platforms:[{id:'plataforma-oficial',name:'Plataforma',url:'https://ejemplo.cl',visible:true}],videos:[{id:'video-en-vivo',title:'Título confirmado',youtubeUrl:'https://www.youtube.com/watch?v=ajz26n_vkmg',date:'2026-11-16',description:'Descripción opcional.',visible:true}]}],
-  ['gallery','Galería','El orden del arreglo define el orden editorial.','Cada foto necesita id, image, description y visible. Usa una ruta existente de la lista inferior.',{photos:[{id:'foto-ensayo',image:'/images/gallery/ensayando-victor.jpeg',description:'Descripción de la fotografía.',visible:true}]}],
+  ['gallery','Galería','El inicio muestra las primeras tres fotos visibles de esta lista.'],
   ['network','Network','Bandas amigas y sus logos.','Para agregar una banda, inserta un objeto dentro de bands. url es opcional; logo debe ser una imagen existente.',{bands:[{id:'banda-amiga',name:'Nombre de la banda',logo:'/images/logos/logoredondo.webp',url:'https://ejemplo.cl',visible:true}]}],
   ['collaborators','Colaboradores','Franja de colaboradores del inicio.','Para agregar un colaborador, inserta un objeto dentro de collaborators. url es opcional; logo debe ser una imagen existente.',{collaborators:[{id:'colaborador',name:'Nombre del colaborador',logo:'/images/logos/logoredondo.webp',url:'https://ejemplo.cl',visible:true}]}],
   ['site','Datos globales','Contacto y redes oficiales.','contactEmail debe ser un correo válido y contactPhone usar el formato +56 9XXXXXXXX. Los IDs de redes permitidos son instagram, facebook, youtube y tiktok; no dupliques IDs.',{contactEmail:'tresraicesbanda@gmail.com',contactPhone:'+56 983003009',socialLinks:[{id:'instagram',name:'Instagram',url:'https://www.instagram.com/tresraicesbanda'}]}],
@@ -18,11 +19,16 @@ let working;
 let current = 'band';
 let busy = false;
 
+function setRecords(name, source, records) {
+  if (name === 'gallery') source.data.gallery = { ...source.data.gallery, photos: records };
+  else source[name] = records;
+}
+
 const recordOptions = (name) => ({
-  getRecords: () => working[name],
+  getRecords: () => name === 'gallery' ? working.data.gallery.photos : working[name],
   getImages: () => initial.images,
   onUpdate: (records) => {
-    working[name] = records;
+    setRecords(name, working, records);
     renderState();
   },
   onChange: renderState,
@@ -30,9 +36,10 @@ const recordOptions = (name) => ({
 const recordEditors = {
   news: createNewsEditor(recordOptions('news')),
   shows: createShowsEditor(recordOptions('shows')),
+  gallery: createGalleryEditor(recordOptions('gallery')),
 };
 
-const moduleValue = (name, source) => recordEditors[name] ? source[name] : source.data[name];
+const moduleValue = (name, source) => Object.hasOwn(source.data, name) ? source.data[name] : source[name];
 const comparable = (value) => JSON.stringify(value, (_key, entry) => (
   entry && typeof entry === 'object' && !Array.isArray(entry)
     ? Object.fromEntries(Object.keys(entry).sort().map((key) => [key, entry[key]]))
@@ -88,6 +95,7 @@ function renderImages() {
     const helpByModule = {
       news: 'Con una noticia abierta, selecciona una miniatura para elegir su portada. Para sumar fotos al final, activa primero el campo Imágenes adicionales.',
       shows: 'Con una tocata abierta, selecciona una miniatura para elegir su afiche.',
+      gallery: 'Abre el formulario de una foto y selecciona una miniatura para elegir la imagen.',
     };
     help = helpByModule[current] ?? 'Selecciona una ruta para insertarla en la posición actual del editor.';
   }
@@ -168,8 +176,7 @@ $('#image-list').addEventListener('click', async (event) => {
   const path = button.dataset.image;
   const recordEditor = recordEditors[current];
   if (recordEditor) {
-    const instruction = current === 'news' ? 'Abre una noticia para seleccionar su imagen.' : 'Abre una tocata para seleccionar su afiche.';
-    renderState(recordEditor.insertImage(path) ? 'Imagen seleccionada.' : instruction);
+    renderState(recordEditor.insertImage(path) ? 'Imagen seleccionada.' : 'Abre el formulario para seleccionar una imagen.');
     return;
   }
   const input = $('#content');
@@ -188,7 +195,7 @@ $('#save').addEventListener('click', async () => {
   if (busy) return;
   try {
     commitText();
-    const recordValues = {};
+    const payload = { ...working, data: { ...working.data } };
     for (const [name, editor] of Object.entries(recordEditors)) {
       const records = editor.collect({ reveal() {
         if (current === name) return;
@@ -196,7 +203,7 @@ $('#save').addEventListener('click', async () => {
         renderEditor();
       } });
       if (!records) return;
-      recordValues[name] = records;
+      setRecords(name, payload, records);
     }
 
     setBusy(true);
@@ -204,7 +211,7 @@ $('#save').addEventListener('click', async () => {
     const response = await fetch('/api/save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...working, ...recordValues }),
+      body: JSON.stringify(payload),
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'No fue posible guardar.');

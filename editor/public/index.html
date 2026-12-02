@@ -19,6 +19,30 @@
               <label for="content">Contenido del módulo (JSON)</label>
               <textarea id="content" spellcheck="false"></textarea>
             </div>
+            <div id="gallery-editor" hidden>
+              <div id="gallery-overview" class="record-overview">
+                <button id="gallery-add" class="record-primary" type="button">Agregar foto</button>
+                <p>Para cambiar el orden, arrastra desde el asa de cada foto o usa Subir y Bajar.</p>
+                <p id="gallery-empty" hidden>Aún no hay fotos.</p>
+                <p id="gallery-order-status" class="editor-sr-only" role="status"></p>
+                <ol id="gallery-list" class="record-list" role="list" aria-label="Fotos en orden de aparición"></ol>
+              </div>
+              <form id="gallery-form" class="record-form" aria-labelledby="gallery-form-title" novalidate hidden>
+                <h3 id="gallery-form-title"></h3>
+                <label for="gallery-image">Imagen</label>
+                <input id="gallery-image" name="image" required placeholder="/images/gallery/…" spellcheck="false" />
+                <label for="gallery-id">Identificador (ID)</label>
+                <input id="gallery-id" name="id" required maxlength="80" pattern="[a-z0-9]+(?:\x2d[a-z0-9]+)*" aria-describedby="gallery-id-help" spellcheck="false" />
+                <p id="gallery-id-help" class="record-hint"></p>
+                <label for="gallery-description">Descripción (opcional)</label>
+                <textarea id="gallery-description" name="description" rows="3"></textarea>
+                <label class="record-check"><input name="visible" type="checkbox" /> Visible en la web</label>
+                <div class="record-actions">
+                  <button class="record-primary" type="submit">Aplicar y volver a la lista</button>
+                  <button id="gallery-cancel" type="button">Cancelar edición</button>
+                </div>
+              </form>
+            </div>
             <div id="news-editor" hidden>
               <div id="news-overview" class="record-overview">
                 <button id="news-add" class="record-primary" type="button">Agregar noticia</button>

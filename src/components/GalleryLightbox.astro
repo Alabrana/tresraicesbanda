@@ -15,9 +15,9 @@ const { photos } = Astro.props;
 const serializedPhotos = JSON.stringify(photos).replaceAll('<', '\\u003c');
 ---
 
-<div class="grid grid-cols-1 justify-items-center gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6" data-gallery>
+<div class="flex flex-wrap justify-center gap-4 lg:gap-6" data-gallery>
   {photos.map((photo, index) => (
-    <button class="group relative flex aspect-[3/4] w-full max-w-[21rem] min-w-0 items-center justify-center overflow-hidden border border-border-subtle bg-surface-canvas text-left sm:max-w-none" type="button" data-gallery-open={index} aria-haspopup="dialog" aria-label={`Ampliar fotografía: ${photo.description}`}>
+    <button class="group relative flex aspect-[3/4] w-full max-w-[21rem] min-w-0 shrink-0 items-center justify-center overflow-hidden border border-border-subtle bg-surface-canvas text-left sm:w-[calc((100%_-_1rem)/2)] sm:max-w-none lg:w-[calc((100%_-_3rem)/3)]" type="button" data-gallery-open={index} aria-haspopup="dialog" aria-label={`Ampliar fotografía: ${photo.description}`}>
       <ResponsiveImage
         class="size-full object-cover"
         src={photo.image}

@@ -25,6 +25,26 @@
   color: #b1dcdf;
 }
 
+#gallery-list > li {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: .55rem .75rem;
+}
+
+#gallery-list .record-actions { grid-column: 2 / -1; }
+.record-thumbnail { width: 4rem; height: 3rem; object-fit: contain; background: #0d0d0d; border: 1px solid #444; }
+.record-drag-handle { padding: .25rem; color: #b1dcdf; font-size: 1.25rem; user-select: none; }
+.record-drag-handle[draggable="true"] { cursor: grab; }
+.record-drag-handle[draggable="true"]:active { cursor: grabbing; }
+.record-list [data-drop="before"] { box-shadow: inset 0 .15rem #9ec5c8; }
+.record-list [data-drop="after"] { box-shadow: inset 0 -.15rem #9ec5c8; }
+.editor-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (min-width: 1024px) {
+  #gallery-list > li { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+  #gallery-list .record-actions { grid-column: auto; }
+}
+
 .record-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .record-primary { background: #8bb8ba; color: #101717; border-color: #b3dadd; font-weight: bold; }
 .record-primary:is(:hover, :focus-visible) { background: #b3dadd; }

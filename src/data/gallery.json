@@ -17,6 +17,12 @@
       "image": "/images/gallery/tresRaicesPato.webp",
       "description": "Pato detrás de la batería dandolo todo.",
       "visible": true
+    },
+    {
+      "id": "tresraiceszalsipuedes1",
+      "image": "/images/gallery/tresRaicesZalsiPuedes1.avif",
+      "description": "Tres Raíces en el mítico ZalsiPuedes de Talcahuano",
+      "visible": true
     }
   ]
 }
