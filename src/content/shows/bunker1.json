@@ -5,12 +5,13 @@
   "time": "20:00",
   "venue": "Bunker Bar",
   "city": "Concepción",
+  "poster": "/images/shows/Bunker1.avif",
+  "status": "scheduled",
+  "visible": true,
   "address": "Plaza España Concepción, Bío Bío",
   "description": "Acompañando a los hermanos de SCARS OF DARON.",
-  "poster": "/images/shows/Bunker1.avif",
+  "ticketUrl": "https://www.instagram.com/p/DgaN0yCS_AP/?hl=es",
   "guestBands": [
     "SCARS OF DARON"
-  ],
-  "status": "scheduled",
-  "visible": true
+  ]
 }
