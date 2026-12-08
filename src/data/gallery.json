@@ -23,6 +23,12 @@
       "image": "/images/gallery/tresRaicesZalsiPuedes1.avif",
       "description": "Tres Raíces en el mítico ZalsiPuedes de Talcahuano",
       "visible": true
+    },
+    {
+      "id": "tresraicestome",
+      "image": "/images/gallery/tresRaicesTome.avif",
+      "description": "Festival bandas emergentes en Tomé -  Chile",
+      "visible": true
     }
   ]
 }
