@@ -37,6 +37,10 @@
 | D-031 | Desde el 1 de diciembre de 2026, News usa una lista y un formulario por noticia en el editor local para agregar, editar y eliminar entradas. Cada noticia conserva su archivo Markdown y participa del guardado general. | Aprobada |
 | D-032 | El 1 de diciembre de 2026 se aprobó abrir los enlaces web del cuerpo Markdown de News en otra pestaña y editar En Vivo mediante una lista y un formulario por tocata. En Vivo conserva un JSON por tocata y el guardado general. | Aprobada |
 | D-033 | Desde el 2 de diciembre de 2026, Galería usa una lista con miniaturas y un formulario por foto. El orden manual se puede editar arrastrando o con los botones Subir y Bajar y se guarda en `gallery.json` mediante el guardado general. | Aprobada |
+| D-034 | Como el contrato V1 no dispone de hora de término, los enlaces y archivos de calendario usan un intervalo técnico de dos horas desde la hora oficial del evento. No se modifica el catálogo JSON; todas las fechas se convierten desde `America/Santiago` a UTC al generar la acción. | Aprobada |
+| D-035 | News usa `date` como día civil de publicación. Una noticia participa en Inicio, listado, detalle, enlaces internos y sitemap solo si `date` es igual o anterior al día vigente en `America/Santiago` durante el build o la petición de desarrollo. | Aprobada |
+
+**Límite de privacidad de D-035:** Astro copia todos los archivos de `public/` al resultado estático, aunque ninguna página los enlace. La programación protege la visibilidad editorial de la noticia, no convierte su portada en un archivo privado. Si un recurso debe permanecer reservado, no debe incorporarse a `public/` ni al flujo desplegable antes de la fecha; con el contrato actual, la noticia completa se incorpora entonces en un despliegue posterior.
 
 ## Por definir antes o durante implementación
 
@@ -44,6 +48,7 @@
 - Esquemas de validación y datos reales aún no facilitados.
 - Gestión visible de eventos cancelados/reprogramados en el listado general.
 - Tratamiento SEO y fechas cuando el visitante deshabilita JS.
+- Automatización opcional de un nuevo build estático cuando llegue la fecha de una noticia programada. La alternativa mínima por aprobar es una GitHub Action diaria, con zona `America/Santiago` y fuera del inicio exacto de la hora, que invoque por `POST` un Deploy Hook de Cloudflare Pages guardado como secreto. Hasta configurarla, la publicación requiere un despliegue manual posterior a la fecha.
 - Conexión manual del dominio y DNS en Cloudflare Pages; dominio oficial ya definido en D-023.
 
 ## Control de cambios

@@ -1,0 +1,177 @@
+---
+import type { Show } from '../lib/contracts';
+import { buildGoogleCalendarUrl } from '../lib/calendar';
+
+interface Props {
+  show: Show;
+}
+
+const { show } = Astro.props;
+const menuId = `calendar-menu-${show.id}`;
+const serializedShow = JSON.stringify(show);
+---
+
+<div class="relative w-full sm:w-auto" data-add-to-calendar data-calendar-show={serializedShow}>
+  <button
+    class="tr-button-secondary w-full gap-2 px-4 sm:w-auto"
+    type="button"
+    aria-expanded="false"
+    aria-controls={menuId}
+    aria-haspopup="menu"
+    data-add-to-calendar-toggle
+  >
+    <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+      <path d="M6 3v3M18 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1Z"></path>
+      <path d="M12 12v6M9 15h6"></path>
+    </svg>
+    Agregar al calendario
+  </button>
+  <div
+    class="fixed z-[60] w-[min(17rem,calc(100vw-1.5rem))] border border-border-strong bg-surface-canvas p-1.5"
+    id={menuId}
+    role="menu"
+    aria-label={`Agregar ${show.title} al calendario`}
+    data-add-to-calendar-menu
+    hidden
+  >
+    <a
+      class="flex min-h-11 items-center px-3 py-2 font-[family-name:var(--font-display)] text-sm tracking-[0.03em] text-text-primary no-underline uppercase hover:bg-surface-raised hover:text-accent-interactive focus-visible:bg-surface-raised"
+      href={buildGoogleCalendarUrl(show)}
+      target="_blank"
+      rel="noopener noreferrer"
+      role="menuitem"
+      data-calendar-google
+    >
+      Google Calendar <span class="ml-auto" aria-hidden="true">↗</span>
+    </a>
+    <button
+      class="flex min-h-11 w-full items-center px-3 py-2 text-left font-[family-name:var(--font-display)] text-sm tracking-[0.03em] text-text-primary uppercase hover:bg-surface-raised hover:text-accent-interactive focus-visible:bg-surface-raised"
+      type="button"
+      role="menuitem"
+      data-calendar-ics
+    >
+      Apple / Outlook / Otros (.ics)
+    </button>
+  </div>
+</div>
+
+<script>
+  import type { CalendarShow } from '../lib/calendar';
+  import { buildICalendar, getICalendarFilename } from '../lib/calendar';
+
+  const getRoot = (target: EventTarget | null) =>
+    target instanceof Element ? target.closest<HTMLElement>('[data-add-to-calendar]') : null;
+
+  const setOpen = (root: HTMLElement, open: boolean, restoreFocus = false) => {
+    const toggle = root.querySelector<HTMLButtonElement>('[data-add-to-calendar-toggle]');
+    const menu = root.querySelector<HTMLElement>('[data-add-to-calendar-menu]');
+    if (!toggle || !menu) return;
+
+    toggle.setAttribute('aria-expanded', String(open));
+    menu.hidden = !open;
+    if (open) {
+      const toggleBounds = toggle.getBoundingClientRect();
+      const menuBounds = menu.getBoundingClientRect();
+      const gap = 8;
+      const viewportMargin = 12;
+      const left = Math.min(
+        Math.max(toggleBounds.left, viewportMargin),
+        window.innerWidth - menuBounds.width - viewportMargin,
+      );
+      const hasRoomBelow = window.innerHeight - toggleBounds.bottom >= menuBounds.height + gap;
+      const top = hasRoomBelow
+        ? toggleBounds.bottom + gap
+        : Math.max(viewportMargin, toggleBounds.top - menuBounds.height - gap);
+
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+    } else {
+      menu.style.removeProperty('left');
+      menu.style.removeProperty('top');
+    }
+    if (restoreFocus) toggle.focus();
+  };
+
+  const closeOtherMenus = (except?: HTMLElement) => {
+    document.querySelectorAll<HTMLElement>('[data-add-to-calendar]').forEach((root) => {
+      if (root !== except) setOpen(root, false);
+    });
+  };
+
+  const getMenuItems = (root: HTMLElement) =>
+    [...root.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    const root = getRoot(target);
+
+    if (!(target instanceof Element) || !root) {
+      closeOtherMenus();
+      return;
+    }
+
+    if (target.closest('[data-add-to-calendar-toggle]')) {
+      const toggle = root.querySelector<HTMLButtonElement>('[data-add-to-calendar-toggle]');
+      const shouldOpen = toggle?.getAttribute('aria-expanded') !== 'true';
+      closeOtherMenus(root);
+      setOpen(root, shouldOpen);
+      return;
+    }
+
+    if (target.closest('[data-calendar-ics]')) {
+      const show = JSON.parse(root.dataset.calendarShow ?? '{}') as CalendarShow;
+      const blob = new Blob([buildICalendar(show)], { type: 'text/calendar;charset=utf-8' });
+      const objectUrl = URL.createObjectURL(blob);
+      const download = document.createElement('a');
+      download.href = objectUrl;
+      download.download = getICalendarFilename(show);
+      download.hidden = true;
+      document.body.append(download);
+      download.click();
+      download.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+      setOpen(root, false, true);
+      return;
+    }
+
+    if (target.closest('[data-calendar-google]')) setOpen(root, false);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    const root = getRoot(event.target);
+
+    if (event.key === 'Escape') {
+      const openRoot = root?.querySelector('[data-add-to-calendar-toggle][aria-expanded="true"]')
+        ? root
+        : document.querySelector<HTMLElement>('[data-add-to-calendar-toggle][aria-expanded="true"]')?.closest<HTMLElement>('[data-add-to-calendar]');
+      if (openRoot) {
+        event.preventDefault();
+        setOpen(openRoot, false, true);
+      }
+      return;
+    }
+
+    if (!root) return;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-add-to-calendar-toggle]');
+    const items = getMenuItems(root);
+    const currentIndex = items.indexOf(document.activeElement as HTMLElement);
+
+    if (event.target === toggle && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+      event.preventDefault();
+      closeOtherMenus(root);
+      setOpen(root, true);
+      items[event.key === 'ArrowDown' ? 0 : items.length - 1]?.focus();
+    } else if (currentIndex >= 0 && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+      event.preventDefault();
+      const nextIndex = event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? items.length - 1
+          : (currentIndex + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+      items[nextIndex]?.focus();
+    }
+  });
+
+  window.addEventListener('resize', () => closeOtherMenus());
+  window.addEventListener('scroll', () => closeOtherMenus(), { capture: true, passive: true });
+</script>

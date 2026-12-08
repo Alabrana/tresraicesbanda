@@ -3,11 +3,10 @@ import { getCollection } from 'astro:content';
 import NewsCard from '../../components/NewsCard.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedNews } from '../../lib/news';
 import { pageSeo } from '../../lib/seo';
 
-const articles = (await getCollection('news')).sort((a, b) =>
-  b.data.date.localeCompare(a.data.date),
-);
+const articles = getPublishedNews(await getCollection('news'));
 const [featuredArticle, ...remainingArticles] = articles;
 ---
 

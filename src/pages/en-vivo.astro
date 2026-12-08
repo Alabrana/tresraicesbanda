@@ -32,7 +32,7 @@ const priorityShow = showClassification.upcoming[0]
           </div>
         </div>
         <div class="space-y-4 sm:space-y-5" data-show-list="upcoming">
-          {showClassification.upcoming.map((show) => <ShowCard show={show} showId={show.id} priority={show.id === priorityShow?.id} />)}
+          {showClassification.upcoming.map((show) => <ShowCard show={show} showId={show.id} showCalendar priority={show.id === priorityShow?.id} />)}
         </div>
       </section>
 
@@ -60,7 +60,7 @@ const priorityShow = showClassification.upcoming[0]
 
     {shows.map((show) => (
       <template data-show-template={show.id}>
-        <ShowCard show={show} showId={show.id} priority={show.id === priorityShow?.id} />
+        <ShowCard show={show} showId={show.id} showCalendar priority={show.id === priorityShow?.id} />
       </template>
     ))}
   </section>
@@ -104,7 +104,10 @@ const priorityShow = showClassification.upcoming[0]
           if (!template) return [];
 
           const card = template.content.cloneNode(true) as DocumentFragment;
-          if (name !== 'upcoming') card.querySelector<HTMLElement>('[data-show-ticket]')?.remove();
+          if (name !== 'upcoming') {
+            card.querySelector<HTMLElement>('[data-show-ticket]')?.remove();
+            card.querySelector<HTMLElement>('[data-add-to-calendar]')?.remove();
+          }
           return [card];
         }));
       }

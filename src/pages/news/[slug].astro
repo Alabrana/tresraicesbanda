@@ -4,11 +4,12 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatCivilDate } from '../../lib/civil-date';
 import { slugSchema } from '../../lib/contracts';
+import { getPublishedNews } from '../../lib/news';
 import ResponsiveImage from '../../components/ResponsiveImage.astro';
 import { getImageMimeType, siteSeo, toAbsoluteUrl } from '../../lib/seo';
 
 export async function getStaticPaths() {
-  const articles = await getCollection('news');
+  const articles = getPublishedNews(await getCollection('news'));
 
   return articles.map((article) => ({
     params: { slug: slugSchema.parse(article.id) },

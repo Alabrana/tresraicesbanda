@@ -2,6 +2,7 @@
 import type { Show } from '../lib/contracts';
 import { formatCivilDate } from '../lib/civil-date';
 import { getShowDetailUrl } from '../lib/events';
+import AddToCalendar from './AddToCalendar.astro';
 import ResponsiveImage from './ResponsiveImage.astro';
 
 interface Props {
@@ -9,10 +10,11 @@ interface Props {
   showId?: string;
   featured?: boolean;
   showTicket?: boolean;
+  showCalendar?: boolean;
   priority?: boolean;
 }
 
-const { show, showId, featured = false, showTicket = true, priority = false } = Astro.props;
+const { show, showId, featured = false, showTicket = true, showCalendar = false, priority = false } = Astro.props;
 const statusLabel = show.status === 'cancelled' ? 'Cancelada' : show.status === 'rescheduled' ? 'Reprogramada' : null;
 const detailUrl = getShowDetailUrl(show);
 const descriptionParagraphs = show.description
@@ -49,10 +51,15 @@ const descriptionParagraphs = show.description
         </div>
       )}
       {show.guestBands && show.guestBands.length > 0 && <p class="mb-3 text-sm text-ash-400">Junto a {show.guestBands.join(', ')}.</p>}
-      {showTicket && detailUrl && (
-        <a class="tr-button-primary px-4" href={detailUrl} target="_blank" rel="noopener noreferrer" data-show-ticket>
-          Tickets / detalle <span class="ml-2" aria-hidden="true">↗</span>
-        </a>
+      {(showCalendar || (showTicket && detailUrl)) && (
+        <div class="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-start" data-show-actions>
+          {showTicket && detailUrl && (
+            <a class="tr-button-primary px-4" href={detailUrl} target="_blank" rel="noopener noreferrer" data-show-ticket>
+              Tickets / detalle <span class="ml-2" aria-hidden="true">↗</span>
+            </a>
+          )}
+          {showCalendar && show.status === 'scheduled' && <AddToCalendar show={show} />}
+        </div>
       )}
     </div>
   </div>

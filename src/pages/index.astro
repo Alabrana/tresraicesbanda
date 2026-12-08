@@ -10,9 +10,11 @@ import VideoModal from '../components/VideoModal.astro';
 import { band, collaborators, gallery, media, site } from '../data/content';
 import { getCollection } from 'astro:content';
 import { classifyShows, getHomeShowSelection } from '../lib/events';
+import { getPublishedNews } from '../lib/news';
 import { pageSeo, siteSeo, toAbsoluteUrl } from '../lib/seo';
 
-const [articles, showEntries] = await Promise.all([getCollection('news'), getCollection('shows')]);
+const [newsEntries, showEntries] = await Promise.all([getCollection('news'), getCollection('shows')]);
+const articles = getPublishedNews(newsEntries);
 const shows = showEntries.map((show) => show.data);
 const showClassification = classifyShows(shows);
 const homeShows = getHomeShowSelection(showClassification);
@@ -27,7 +29,7 @@ const formatShortShowDate = (date: string) => shortShowDateFormatter
   .replace(/\s+/g, ' ')
   .trim()
   .toLocaleUpperCase('es-CL');
-const latestArticle = [...articles].sort((left, right) => right.data.date.localeCompare(left.data.date))[0];
+const latestArticle = articles[0];
 const latestVideo = media.videos
   .filter((video) => video.visible)
   .sort((left, right) => (right.date ?? '').localeCompare(left.date ?? ''))[0];
@@ -151,7 +153,7 @@ const homeStructuredData = {
         <a class="tr-text-link" href="/en-vivo/">Ver todas <span aria-hidden="true">→</span></a>
       </div>
       <div data-home-live-card hidden={!homeShows.featured}>
-        {homeShows.featured && <ShowCard show={homeShows.featured} featured />}
+        {homeShows.featured && <ShowCard show={homeShows.featured} featured showCalendar />}
       </div>
       <p
         class="border border-iron-700 bg-iron-900 p-4 text-sm text-ash-400 sm:p-6 sm:text-base"
@@ -161,7 +163,7 @@ const homeStructuredData = {
         No hay una próxima fecha confirmada por ahora.
       </p>
       {shows.map((show) => (
-        <template data-home-show-template={show.id}><ShowCard show={show} featured /></template>
+        <template data-home-show-template={show.id}><ShowCard show={show} featured showCalendar /></template>
       ))}
       <div class="mt-8 border-t border-border-subtle pt-8 sm:mt-10 sm:pt-10" data-home-upcoming hidden={homeShows.upcoming.length === 0}>
         <div class="mb-4 sm:mb-5">
