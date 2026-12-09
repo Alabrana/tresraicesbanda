@@ -2,7 +2,7 @@
 title: "Campaña de aportes para grabación de nuestro EP"
 date: "2026-12-10"
 summary: "## Ayúdanos a grabar nuestro primer EP 🤘"
-cover: "/images/news/tresRaicesbandacampaña1.avif"
+cover: "/images/news/tres-raices-banda-campana-1.avif"
 ---
 
 En **Tres Raíces** seguimos trabajando con esfuerzo y muchas ganas de compartir nuestra música. Hoy estamos dando un paso importante: preparar la grabación de nuestro primer EP.
