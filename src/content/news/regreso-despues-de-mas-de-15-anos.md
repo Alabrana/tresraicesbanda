@@ -1,7 +1,7 @@
 ---
 title: "Regreso después de más de 15 años."
 date: "2026-11-26"
-summary: "Nota por Ho Magazine."
+summary: "Nota por Oh! Magazine."
 cover: "/images/news/tresRaicesHo.webp"
 images: ["/images/news/tresRaicesbanda.webp","/images/news/tresRaicesHo1.avif"]
 ---
