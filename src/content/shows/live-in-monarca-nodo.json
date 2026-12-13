@@ -1,0 +1,16 @@
+{
+  "id": "live-in-monarca-nodo",
+  "title": "Live in Monarca Nodo",
+  "date": "2026-12-18",
+  "time": "18:00",
+  "venue": "Monarca Nodo",
+  "city": "Concepción",
+  "poster": "/images/shows/tresRaicesMonarca1.webp",
+  "status": "scheduled",
+  "visible": true,
+  "address": "Anibal Pinto #143 Concepción",
+  "description": "Esta vez nos presentaremos en Monarca Nodo, parte de los ciclos Agudos Gritos, esta será una fiesta brutal junto a tremendas bandas. Nos vemos ahí !!!",
+  "guestBands": [
+    "RockandRolla, Joven Demente, Sindrome del impostor, Fortaleza Subterranea"
+  ]
+}
