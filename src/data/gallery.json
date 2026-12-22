@@ -29,6 +29,12 @@
       "image": "/images/gallery/tresRaicesTome.avif",
       "description": "Festival bandas emergentes en Tomé -  Chile",
       "visible": true
+    },
+    {
+      "id": "tresraicesmonarcanodo",
+      "image": "/images/gallery/tresRaicesMonarcaNodo.webp",
+      "description": "Presentación en Monarca Nodo - Concepción, Chile.",
+      "visible": true
     }
   ]
 }
